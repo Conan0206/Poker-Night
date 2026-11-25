@@ -13,6 +13,17 @@ test('tournament bust-outs survive spectating, later hands and leaving, but rese
  room.mode='cash';room.players[0].chips=0;assert.equal(captureStandings(room).players[0].eliminated,false);
 });
 
+test('tournament bust-outs retain their finish positions in elimination order',()=>{
+ const room={mode:'tournament',big:10,players:[
+  {id:'a',name:'A',chips:1000,inHand:false},{id:'b',name:'B',chips:1000,inHand:false},{id:'c',name:'C',chips:1000,inHand:false},{id:'d',name:'D',chips:1000,inHand:false},{id:'e',name:'E',chips:1000,inHand:false}
+ ]};
+ captureStandings(room);
+ room.players[4].inHand=true;room.players[4].chips=0;captureStandings(room);
+ assert.equal(room.standings.players.find(p=>p.id==='e').finishRank,5);
+ room.players[3].inHand=true;room.players[3].chips=0;captureStandings(room);
+ assert.equal(room.standings.players.find(p=>p.id==='d').finishRank,4);
+});
+
 import {spawn} from 'node:child_process';import {io} from 'socket.io-client';const wait=ms=>new Promise(r=>setTimeout(r,ms));
 test('server keeps standings through bets and a new street, then publishes awarded balances at showdown',async()=>{
  const child=spawn(process.execPath,['server.js'],{env:{...process.env,PORT:'3152'},stdio:'pipe'}),clients=[];

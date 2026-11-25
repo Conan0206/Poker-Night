@@ -26,3 +26,12 @@ test('eliminated entrants remain ranked after becoming spectators or leaving, wh
  state.players[0].spectating=true;
  assert.deepEqual(settledLeaderboardPlayers(state).map(p=>p.id),['b']);
 });
+
+test('eliminated tournament players keep their recorded finish rank instead of tying on zero chips',()=>{
+ const players=[
+  {id:'a',name:'Leader',chips:1500},{id:'b',name:'Second',chips:900},{id:'c',name:'Third',chips:600},
+  {id:'d',name:'Second out',chips:0,eliminated:true,finishRank:4,spectating:true},
+  {id:'e',name:'First out',chips:0,eliminated:true,finishRank:5,spectating:true}
+ ];
+ assert.deepEqual(chipLeaderboard(players,10).map(p=>[p.id,p.rank]),[['a',1],['b',2],['c',3],['d',4],['e',5]]);
+});
